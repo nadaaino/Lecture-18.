@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biotechnology & Molecular Biology Quiz</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --background: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --error: #ef4444;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 750px;
+            width: 100%;
+            margin-top: 40px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0 0 15px 0;
+            color: var(--text-main);
+            font-size: 28px;
+            text-align: center;
+        }
+
+        /* Start Screen */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, opacity 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--text-main);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+
+        /* Quiz Screen */
+        #quiz-screen, #results-screen {
+            display: none;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .timer {
+            font-family: monospace;
+            font-size: 20px;
+            font-weight: bold;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+
+        .question-slide {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .question-slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 500;
+            margin: 0 0 25px 0;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary);
+            background-color: #f8fafc;
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.3);
+            accent-color: var(--primary);
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .navigation-buttons .btn {
+            width: 48%;
+        }
+
+        /* Results Screen */
+        .score-display {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .feedback-card {
+            background-color: #f9fafb;
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .feedback-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: var(--text-main);
+        }
+
+        .ans-row {
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+        
+        .correct-color { color: var(--success); font-weight: 600; }
+        .wrong-color { color: var(--error); font-weight: 600; }
+
+        .loader {
+            display: none;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card" id="start-screen">
+        <h1>Biotechnology & Molecular Biology</h1>
+        
+        <p style="text-align: center; margin-bottom: 30px; margin-top: 20px; color: var(--text-muted);">
+            This quiz contains 30 multiple-choice questions. You will have exactly 30 minutes to complete it once you begin.
+        </p>
+
+        <form id="startForm">
+            <div class="input-group">
+                <label for="studentNameInput">Student Name *</label>
+                <input type="text" id="studentNameInput" required placeholder="Enter your full name">
+            </div>
+            <button type="submit" class="btn">Start Quiz</button>
+        </form>
+    </div>
+
+    <div class="card" id="quiz-screen">
+        <div class="quiz-header">
+            <div class="progress-text" id="progressText">Question 1 of 30</div>
+            <div class="timer" id="timerDisplay">30:00</div>
+        </div>
+
+        <form id="quizForm">
+            <input type="hidden" name="Student Name" id="hiddenStudentName">
+            <div id="questionsContainer">
+                </div>
+
+            <div class="navigation-buttons">
+                <button type="button" class="btn btn-secondary" id="prevBtn" onclick="navigate(-1)">Back</button>
+                <button type="button" class="btn btn-secondary" id="nextBtn" onclick="navigate(1)">Forward</button>
+                <button type="submit" class="btn" id="submitBtn" style="display: none;">Submit Quiz</button>
+            </div>
+            <div class="loader" id="loadingIndicator">Submitting your answers... Please wait.</div>
+        </form>
+    </div>
+
+    <div class="card" id="results-screen">
+        <div class="score-display" id="scoreDisplay"></div>
+        <p style="text-align: center; margin-bottom: 30px; color: var(--text-muted);">Detailed Review</p>
+        <div id="reviewContainer"></div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const quizData = [
+            // Core Knowledge
+            { q: "Which of the following best describes the primary purpose of the polymerase chain reaction (PCR)?", options: ["To separate DNA fragments by their size.", "To produce large quantities of DNA identical to the original sample.", "To determine the exact order of all millions of bases in a genome.", "To compare two different DNA molecules using restriction enzymes."], answer: 1 },
+            { q: "The process of repeating cycles of PCR to replicate DNA at an exponential rate is referred to as:", options: ["DNA sequencing", "Gel electrophoresis", "DNA amplification", "Restriction fragment analysis"], answer: 2 },
+            { q: "During the first step of PCR, known as Denaturation, what happens to the DNA?", options: ["Primers attach to the target sequence.", "New nucleotides are added to the strands.", "The 5' and 3' strands separate.", "The DNA molecules are separated by electrical charge."], answer: 2 },
+            { q: "What is the function of the 'Annealing' step in the PCR cycle?", options: ["Separating the original DNA strands.", "Allowing primers to bind to the specific target sequence.", "Extending the new DNA strand using nucleotides.", "Cutting the DNA at specific recognition sites."], answer: 1 },
+            { q: "At the end of Cycle 3 of a standard PCR process, how many molecules of DNA are yielded?", options: ["2 molecules", "4 molecules", "8 molecules", "16 molecules"], answer: 2 },
+            { q: "What is the main function of the gel used in gel electrophoresis?", options: ["It amplifies small amounts of DNA.", "It acts as a molecular sieve to separate nucleic acids or proteins.", "It binds to DNA to make it fluoresce under UV light.", "It cuts DNA into smaller restriction fragments."], answer: 1 },
+            { q: "In gel electrophoresis, the distance a DNA molecule travels is:", options: ["Directly proportional to its length.", "Inversely proportional to its length.", "Unrelated to its physical size.", "Determined by the specific restriction enzyme used."], answer: 1 },
+            { q: "Why do DNA molecules move towards the positive electrode (anode) during gel electrophoresis?", options: ["Because DNA is positively charged.", "Because DNA is negatively charged.", "Because the well is located at the positive end.", "Because shorter molecules carry a neutral charge."], answer: 1 },
+            { q: "Which molecules move faster and further through the agarose gel during electrophoresis?", options: ["Longer molecules", "Shorter molecules", "Positively charged molecules", "Neutral molecules"], answer: 1 },
+            { q: "How are the separated DNA bands made visible in the gel after electrophoresis?", options: ["By adding a DNA-binding dye that fluoresces in ultraviolet light.", "By inspecting the gel under a standard light microscope.", "By using restriction enzymes to highlight the fragments.", "By exposing the gel to an acidic buffer solution."], answer: 0 },
+            { q: "Restriction fragment analysis is primarily used to:", options: ["Amplify large amounts of DNA.", "Determine the exact order of a genome's bases.", "Compare two different DNA molecules.", "Fluoresce DNA molecules for visual inspection."], answer: 2 },
+            { q: "What effect does a single base pair change in a DNA sequence have on a restriction enzyme?", options: ["It causes the enzyme to cut the DNA faster.", "It prevents the restriction enzyme from cutting there.", "It changes the electrical charge of the DNA fragment.", "It forces the enzyme to replicate the DNA exponentially."], answer: 1 },
+            { q: "When analyzing the normal β-globin allele and the sickle-cell mutant allele, why does the normal allele yield three bands on a gel while the sickle-cell allele yields only two?", options: ["The sickle-cell allele is much longer than the normal allele.", "The sickle-cell allele lacks one of the restriction sites recognized by the DdeI enzyme.", "The normal allele moves slower in the gel electrophoresis process.", "The sickle-cell allele does not bind to the fluorescent dye."], answer: 1 },
+            { q: "Except for identical twins, what is true about an individual's DNA fingerprint?", options: ["It is identical to their mother's DNA fingerprint.", "It changes significantly as the person ages.", "It is entirely unique to that person.", "It cannot be separated using gel electrophoresis."], answer: 2 },
+            { q: "Which of the following is NOT listed as a common use for DNA fingerprinting?", options: ["Forensic testing", "Paternity testing", "Identifying dead bodies", "Creating cloned organisms"], answer: 3 },
+            { q: "What is the specific goal of genome sequencing?", options: ["To isolate restriction enzymes from a cell.", "To determine the exact order of all millions of bases making up an organism's DNA.", "To force proteins through a gel sieve.", "To analyze the physical length of a single allele."], answer: 1 },
+            { q: "Why must chromosomes be broken into shorter pieces before they can be sequenced?", options: ["Because they lack restriction sites.", "Because the sequencing machinery only works on negatively charged molecules.", "Because they contain large numbers of base sequences, ranging from 50 to 250 million base pairs, which are too large to sequence directly.", "Because breaking them removes the nonsense DNA."], answer: 2 },
+            { q: "Approximately what percentage of the DNA in a genome is actually accounted for by genes?", options: ["Less than 25 percent", "Exactly 50 percent", "Between 75 and 90 percent", "Nearly 100 percent"], answer: 0 },
+            { q: "What is a major benefit of knowing an entire genome sequence?", options: ["It immediately eliminates all genetic diseases.", "It acts as a shortcut to help scientists find genes much more easily and quickly.", "It removes the need to use PCR in modern laboratories.", "It prevents restriction enzymes from mutating."], answer: 1 },
+            { q: "When comparing domains, how does the genome size of eukaryotes generally compare to that of bacteria and archaea?", options: ["Eukaryote genomes tend to be smaller.", "Eukaryote genomes tend to be larger.", "They are exactly the same size.", "Bacteria genomes are always larger than eukaryote genomes."], answer: 1 },
+            
+            // Critical Thinking & Integration 
+            { q: "Investigators at a crime scene find a microscopic drop of blood, providing too little DNA to run an immediate gel electrophoresis analysis. What sequence of techniques must be employed to generate a reliable DNA fingerprint?", options: ["Genome sequencing followed by restriction fragment analysis.", "Gel electrophoresis followed by PCR amplification.", "PCR amplification followed by restriction enzyme digestion and gel electrophoresis.", "Restriction fragment analysis followed immediately by UV fluorescence."], answer: 2 },
+            { q: "If a researcher wants to recover an undamaged DNA fragment of exactly 201 base pairs from a normal β-globin allele, how can they locate it during electrophoresis?", options: ["Look for the fragment that traveled the furthest distance.", "Look for a band that travels further than a 376 bp fragment but not as far as a 175 bp fragment.", "Look for the band closest to the negative electrode (cathode).", "Extract the fluorescent dye from the gel before the current is turned on."], answer: 1 },
+            { q: "In a paternity test utilizing DNA fingerprinting, a child possesses a specific DNA band that is absent in the mother's DNA profile. What conclusion must be drawn regarding the biological father?", options: ["The biological father must lack this specific band in his DNA profile.", "The biological father must possess this specific band in his DNA profile.", "The band is a result of a restriction enzyme failure and should be ignored.", "The band indicates a different evolutionary relationship."], answer: 1 },
+            { q: "A scientist forgets to add the DNA-binding dye after running a gel electrophoresis. What is the immediate consequence of this error?", options: ["The DNA molecules will migrate toward the negative electrode instead.", "The DNA fragments will degrade and cannot be recovered.", "The separated DNA bands will not be visible when exposed to ultraviolet light.", "The longer molecules will suddenly travel faster than the shorter molecules."], answer: 2 },
+            { q: "If a new restriction enzyme is discovered that cuts DNA strictly at a sequence that occurs every 10 base pairs, what would a genome look like after digestion and gel electrophoresis?", options: ["A single, very thick band near the wells.", "Two distinct bands representing the two alleles.", "An extremely large number of very short molecules, migrating far toward the positive electrode.", "Exponentially amplified fragments that glow without UV light."], answer: 2 },
+            { q: "Why is 'junk' or 'nonsense' DNA critical for scientists to study in the context of whole genome sequencing?", options: ["It is the only part of the DNA that can be amplified by PCR.", "It always codes for the most important structural proteins.", "It contains regulatory regions that dictate how and when genes are turned on and off.", "It is exclusively responsible for the electrical charge of the DNA molecule."], answer: 2 },
+            { q: "A student performs PCR but mistakenly sets the initial temperature to a level that fails to separate the 5' and 3' DNA strands. What process fails to occur next?", options: ["The DNA will rapidly move toward the anode.", "The gel will fail to solidify.", "The primers will be unable to anneal to the target sequence.", "The restriction enzymes will cut the DNA randomly."], answer: 2 },
+            { q: "How does the principle of restriction fragment analysis serve as a diagnostic tool for genetic conditions like sickle-cell anemia?", options: ["It amplifies the mutated DNA to cure the cell.", "It relies on the fact that a mutation alters the base sequence, eliminating a restriction site and altering the resulting fragment sizes on a gel.", "It uses genome sequencing to replace the missing base pairs in the patient's blood.", "It measures the exact physical length of the entire chromosome to find the defect."], answer: 1 },
+            { q: "If you were to accidentally reverse the power source during gel electrophoresis (placing the positive electrode near the wells), what would happen to the DNA sample?", options: ["It would separate perfectly, but the longest molecules would travel the fastest.", "It would remain entirely stationary in the wells.", "It would migrate backwards, potentially running off the short edge of the gel behind the wells.", "It would undergo spontaneous exponential amplification."], answer: 2 },
+            { q: "Understanding that genes account for less than 25% of eukaryotic DNA, and that eukaryotic genomes are vastly larger than bacterial genomes, what logical deduction can be made about eukaryotic complexity?", options: ["Eukaryotes require far fewer regulatory regions than bacteria to function.", "The vast majority of eukaryotic DNA size is driven by extensive non-coding regions and complex regulatory networks.", "Bacteria possess significantly more 'junk' DNA than eukaryotes.", "Genome sequencing is faster in eukaryotes because there are fewer genes to find."], answer: 1 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let timeRemaining = 30 * 60; // 30 minutes in seconds
+        let timerInterval;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const startForm = document.getElementById('startForm');
+        const quizForm = document.getElementById('quizForm');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const progressText = document.getElementById('progressText');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Build DOM for questions
+        quizData.forEach((item, index) => {
+            const slide = document.createElement('div');
+            slide.className = `question-slide ${index === 0 ? 'active' : ''}`;
+            slide.id = `slide-${index}`;
+            
+            let optionsHtml = '';
+            item.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <label class="option-label">
+                        <input type="radio" name="q${index + 1}" value="${optIndex}">
+                        ${opt}
+                    </label>
+                `;
+            });
+
+            slide.innerHTML = `
+                <h2 class="question-text">${index + 1}. ${item.q}</h2>
+                <div class="options-group">
+                    ${optionsHtml}
+                </div>
+            `;
+            questionsContainer.appendChild(slide);
+        });
+
+        // Start Quiz Logic
+        startForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const studentName = document.getElementById('studentNameInput').value;
+            document.getElementById('hiddenStudentName').value = studentName;
+            
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            
+            startTimer();
+            updateNavigation();
+        });
+
+        // Timer Logic
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                timerDisplay.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = "0:00";
+                    quizForm.dispatchEvent(new Event('submit')); // Auto submit
+                }
+            }, 1000);
+        }
+
+        // Navigation Logic
+        window.navigate = function(direction) {
+            const slides = document.querySelectorAll('.question-slide');
+            slides[currentQuestionIndex].classList.remove('active');
+            
+            currentQuestionIndex += direction;
+            
+            slides[currentQuestionIndex].classList.add('active');
+            updateNavigation();
+        };
+
+        function updateNavigation() {
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            
+            prevBtn.style.visibility = currentQuestionIndex === 0 ? 'hidden' : 'visible';
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        // Form Submission & Results Logic
+        quizForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearInterval(timerInterval); // Stop timer
+            
+            // Hide nav, show loader
+            document.querySelector('.navigation-buttons').style.display = 'none';
+            document.getElementById('loadingIndicator').style.display = 'block';
+
+            const formData = new FormData(quizForm);
+            let score = 0;
+            let reviewHtml = '';
+
+            quizData.forEach((item, index) => {
+                const qNum = index + 1;
+                const studentAnswerIndex = parseInt(formData.get(`q${qNum}`));
+                const isCorrect = studentAnswerIndex === item.answer;
+                
+                if (isCorrect) score++;
+
+                const studentAnsText = isNaN(studentAnswerIndex) ? "No answer selected" : item.options[studentAnswerIndex];
+                const correctAnsText = item.options[item.answer];
+
+                reviewHtml += `
+                    <div class="feedback-card">
+                        <h3>Q${qNum}: ${item.q}</h3>
+                        <div class="ans-row correct-color">✓ Correct Answer: ${correctAnsText}</div>
+                        <div class="ans-row ${isCorrect ? 'correct-color' : 'wrong-color'}">
+                            ${isCorrect ? '✓' : '✗'} Your Answer: ${studentAnsText}
+                        </div>
+                    </div>
+                `;
+            });
+
+            formData.append("Total Score", `${score} out of ${quizData.length}`);
+
+            // Submit to Formspree silently
+            fetch("https://formspree.io/f/xgorlkjl", {
+                method: "POST",
+                body: formData,
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(() => {
+                showResults(score, reviewHtml);
+            })
+            .catch(error => {
+                console.error("Formspree error:", error);
+                // Even on network error, show the student their results
+                showResults(score, reviewHtml); 
+            });
+        });
+
+        function showResults(score, reviewHtml) {
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'block';
+            
+            const percent = Math.round((score / quizData.length) * 100);
+            document.getElementById('scoreDisplay').innerHTML = `Final Score: ${score} / ${quizData.length} (${percent}%)`;
+            document.getElementById('reviewContainer').innerHTML = reviewHtml;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+</script>
+</body>
+</html>
